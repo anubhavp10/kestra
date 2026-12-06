@@ -11,6 +11,8 @@ import {TOUR_SCENES} from "./tourScenes"
 const mocks = vi.hoisted(() => ({
     actions: {} as Record<string, ReturnType<typeof vi.fn>>,
     trackOnboarding: vi.fn(),
+    eligible: vi.fn(),
+    autoStartEligible: undefined as ReturnType<typeof vi.fn> | undefined,
 }))
 
 vi.mock("override/components/onboarding/tour/useTourVariant", async () => {
@@ -23,6 +25,8 @@ vi.mock("override/components/onboarding/tour/useTourVariant", async () => {
             scenes,
             finale: define({setup: () => () => render("div")}),
             autoStartRoute: "ai",
+            eligible: mocks.eligible,
+            ...(mocks.autoStartEligible ? {autoStartEligible: mocks.autoStartEligible} : {}),
             useActions: () => mocks.actions,
         }),
     }
@@ -44,6 +48,7 @@ const createTestRouter = () => createRouter({
     history: createMemoryHistory(),
     routes: [
         {path: "/", name: "home", component: Page},
+        {path: "/ai", name: "ai", component: Page},
         {path: "/executions/:namespace/:flowId/:id/gantt", name: "executions/update/gantt", component: Page},
         {path: "/executions/:namespace/:flowId/:id/logs", name: "executions/update/logs", component: Page},
         {path: "/executions/:namespace/:flowId/:id/outputs", name: "executions/update/outputs", component: Page},
@@ -82,6 +87,8 @@ describe("TourOverlay", () => {
             restoreEditorPanels: vi.fn(),
         })
         mocks.trackOnboarding.mockReset()
+        mocks.eligible.mockReset().mockResolvedValue(true)
+        mocks.autoStartEligible = undefined
 
         router = createTestRouter()
         await router.push("/")
@@ -235,5 +242,46 @@ describe("TourOverlay", () => {
         expect(signal?.aborted).toBe(true)
         expect(mocks.actions.waitForExecution).toHaveBeenCalledTimes(1)
         expect(document.body.textContent).not.toContain("The wait was aborted.")
+    })
+
+    describe("on the auto-start route", () => {
+        const landOnAutoStartRoute = async () => {
+            await router.push("/ai")
+            wrapper = i18nMount(TourOverlay, {global: {plugins: [router]}, attachTo: document.body})
+            await flushPromises()
+            return useProductTourStore()
+        }
+
+        it("does not start the tour when the variant's auto-start check answers false, even while it is eligible", async () => {
+            mocks.autoStartEligible = vi.fn().mockResolvedValue(false)
+
+            const store = await landOnAutoStartRoute()
+
+            expect(store.state.status).toBe("not_started")
+            expect(mocks.eligible).not.toHaveBeenCalled()
+        })
+
+        it("starts the tour when the variant's auto-start check answers true", async () => {
+            mocks.autoStartEligible = vi.fn().mockResolvedValue(true)
+
+            const store = await landOnAutoStartRoute()
+
+            expect(store.isGuidedActive).toBe(true)
+        })
+
+        it("does not start the tour when the variant's auto-start check fails", async () => {
+            mocks.autoStartEligible = vi.fn().mockRejectedValue(new Error("The check failed."))
+
+            const store = await landOnAutoStartRoute()
+
+            expect(store.state.status).toBe("not_started")
+        })
+
+        it("reads eligible when the variant has no auto-start check", async () => {
+            const store = await landOnAutoStartRoute()
+
+            expect(mocks.eligible).toHaveBeenCalledTimes(1)
+            expect(store.isGuidedActive).toBe(true)
+        })
     })
 })
