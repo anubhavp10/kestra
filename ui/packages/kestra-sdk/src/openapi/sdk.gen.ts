@@ -2531,11 +2531,13 @@ export const _04A36929b = <ThrowOnError extends boolean = true>(parameters: {
 export const _5196384a = <ThrowOnError extends boolean = true>(parameters: {
     tenant: string;
     draft?: boolean;
+    message?: string | null;
     body: string;
 }, options?: Options<never, ThrowOnError>): RequestResult<CreateFlowResponses, CreateFlowErrors, ThrowOnError> => {
     const params = buildClientParams([parameters], [{ args: [
                 { in: 'path', key: 'tenant' },
                 { in: 'query', key: 'draft' },
+                { in: 'query', key: 'message' },
                 { key: 'body', map: 'body' }
             ] }]);
     return (options?.client ?? client).post<CreateFlowResponses, CreateFlowErrors, ThrowOnError>({
@@ -2561,6 +2563,7 @@ export const _0494596B6 = <ThrowOnError extends boolean = true>(parameters: {
     delete?: boolean;
     namespace?: string | null;
     allowNamespaceChild?: boolean;
+    message?: string | null;
     body?: string | null;
 }, options?: Options<never, ThrowOnError>): RequestResult<BulkUpdateFlowsResponses, BulkUpdateFlowsErrors, ThrowOnError> => {
     const params = buildClientParams([parameters], [{ args: [
@@ -2568,6 +2571,7 @@ export const _0494596B6 = <ThrowOnError extends boolean = true>(parameters: {
                 { in: 'query', key: 'delete' },
                 { in: 'query', key: 'namespace' },
                 { in: 'query', key: 'allowNamespaceChild' },
+                { in: 'query', key: 'message' },
                 { key: 'body', map: 'body' }
             ] }]);
     return (options?.client ?? client).post<BulkUpdateFlowsResponses, BulkUpdateFlowsErrors, ThrowOnError>({
@@ -3067,6 +3071,7 @@ export const _541Dca5a = <ThrowOnError extends boolean = true>(parameters: {
     namespace: string;
     tenant: string;
     delete?: boolean;
+    message?: string | null;
     override?: boolean;
     body?: string | null;
 }, options?: Options<never, ThrowOnError>): RequestResult<UpdateFlowsInNamespaceResponses, UpdateFlowsInNamespaceErrors, ThrowOnError> => {
@@ -3074,6 +3079,7 @@ export const _541Dca5a = <ThrowOnError extends boolean = true>(parameters: {
                 { in: 'path', key: 'namespace' },
                 { in: 'path', key: 'tenant' },
                 { in: 'query', key: 'delete' },
+                { in: 'query', key: 'message' },
                 { in: 'query', key: 'override' },
                 { key: 'body', map: 'body' }
             ] }]);
@@ -3143,6 +3149,7 @@ export const _011A9De69 = <ThrowOnError extends boolean = true>(parameters: {
     id: string;
     tenant: string;
     draft?: boolean;
+    message?: string | null;
     body: string;
 }, options?: Options<never, ThrowOnError>): RequestResult<UpdateFlowResponses, UpdateFlowErrors, ThrowOnError> => {
     const params = buildClientParams([parameters], [{ args: [
@@ -3150,6 +3157,7 @@ export const _011A9De69 = <ThrowOnError extends boolean = true>(parameters: {
                 { in: 'path', key: 'id' },
                 { in: 'path', key: 'tenant' },
                 { in: 'query', key: 'draft' },
+                { in: 'query', key: 'message' },
                 { key: 'body', map: 'body' }
             ] }]);
     return (options?.client ?? client).put<UpdateFlowResponses, UpdateFlowErrors, ThrowOnError>({
